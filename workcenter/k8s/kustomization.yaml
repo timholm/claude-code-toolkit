@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - pvc.yaml
+  - orchestrator-config.yaml
+  - orchestrator.yaml
+  - supervisor.yaml
+  - service.yaml
+images:
+  - name: ghcr.io/timholm/workcenter
+    newTag: latest
+  - name: ghcr.io/timholm/workcenter-orchestrator
+    newTag: latest
+  - name: ghcr.io/timholm/workcenter-supervisor
+    newTag: latest

@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator
+  namespace: claude-agents
+  labels:
+    app: orchestrator
+    app.kubernetes.io/name: orchestrator
+    app.kubernetes.io/part-of: workcenter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+        app.kubernetes.io/name: orchestrator
+        app.kubernetes.io/part-of: workcenter
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      initContainers:
+        - name: fix-perms
+          image: busybox:latest
+          command: ["sh", "-c", "chown -R 1000:1000 /data && chmod 755 /data"]
+          volumeMounts:
+            - name: claude-state
+              mountPath: /data
+          securityContext:
+            runAsUser: 0
+      containers:
+        - name: orchestrator
+          image: ghcr.io/timholm/workcenter-orchestrator:latest
+          env:
+            - name: CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS
+              value: "1"
+            - name: HOME
+              value: "/home/claude"
+          ports:
+            - name: terminal
+              containerPort: 7681
+          volumeMounts:
+            - name: claude-state
+              mountPath: /home/claude/.claude
+            - name: workspace
+              mountPath: /workspace
+            - name: orchestrator-config
+              mountPath: /etc/claude-config
+              readOnly: true
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: terminal
+            initialDelaySeconds: 10
+            periodSeconds: 30
+      volumes:
+        - name: claude-state
+          persistentVolumeClaim:
+            claimName: claude-state
+        - name: workspace
+          emptyDir: {}
+        - name: orchestrator-config
+          configMap:
+            name: orchestrator-config
+      imagePullSecrets:
+        - name: ghcr-pull-secret

@@ -1,0 +1,19 @@
+# ConfigMap for orchestrator CLAUDE.md and settings.json
+#
+# Create from files:
+#   kubectl create configmap orchestrator-config -n claude-agents \
+#     --from-file=orchestrator/claude-config/ \
+#     --dry-run=client -o yaml | kubectl apply -f -
+#
+# Placeholder manifest — the actual data is populated from
+# orchestrator/claude-config/CLAUDE.md and orchestrator/claude-config/settings.json
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orchestrator-config
+  namespace: claude-agents
+  labels:
+    app: orchestrator
+    app.kubernetes.io/name: orchestrator
+    app.kubernetes.io/part-of: workcenter
+data: {}

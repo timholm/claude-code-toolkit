@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devtools
+  namespace: claude-agents
+  labels:
+    app.kubernetes.io/name: devtools
+    app.kubernetes.io/part-of: workcenter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: devtools
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: devtools
+        app.kubernetes.io/part-of: workcenter
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+      containers:
+        - name: devtools
+          image: ghcr.io/timholm/claude-devtools:latest
+          imagePullPolicy: Always
+          env:
+            - name: CLAUDE_ROOT
+              value: "/data/.claude"
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "3456"
+            - name: CORS_ORIGIN
+              value: "*"
+          ports:
+            - containerPort: 3456
+          volumeMounts:
+            - name: claude-state
+              mountPath: /data
+              readOnly: true
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+      volumes:
+        - name: claude-state
+          persistentVolumeClaim:
+            claimName: claude-state
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devtools
+  namespace: claude-agents
+  labels:
+    app.kubernetes.io/name: devtools
+    app.kubernetes.io/part-of: workcenter
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: devtools
+  ports:
+    - port: 3456
+      targetPort: 3456
+      nodePort: 30804

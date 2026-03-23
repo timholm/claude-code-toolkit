@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    @apply font-mono;
+  }
+
+  body {
+    @apply antialiased;
+    background-color: rgb(10, 14, 26);
+    color: rgb(230, 237, 243);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* High contrast focus states */
+  *:focus-visible {
+    outline: 2px solid rgb(0, 212, 255);
+    outline-offset: 2px;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgb(13, 17, 23);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(68, 76, 86);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(48, 54, 61);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded transition-colors;
+    background-color: rgb(13, 17, 23);
+    border: 1px solid rgb(48, 54, 61);
+  }
+
+  .card:hover {
+    background-color: rgb(22, 27, 34);
+  }
+
+  .data-cell {
+    @apply px-3 py-2 text-sm;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded border;
+  }
+
+  .status-badge.active {
+    border-color: rgb(0, 255, 136);
+    background-color: rgba(0, 255, 136, 0.1);
+    color: rgb(0, 255, 136);
+  }
+
+  .status-badge.idle {
+    border-color: rgb(0, 212, 255);
+    background-color: rgba(0, 212, 255, 0.1);
+    color: rgb(0, 212, 255);
+  }
+
+  .status-badge.working {
+    border-color: rgb(255, 149, 0);
+    background-color: rgba(255, 149, 0, 0.1);
+    color: rgb(255, 149, 0);
+  }
+
+  .status-badge.blocked {
+    border-color: rgb(255, 51, 102);
+    background-color: rgba(255, 51, 102, 0.1);
+    color: rgb(255, 51, 102);
+  }
+
+  .status-badge.done {
+    border-color: rgb(88, 166, 255);
+    background-color: rgba(88, 166, 255, 0.1);
+    color: rgb(88, 166, 255);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-semibold rounded border transition-colors cursor-pointer;
+  }
+
+  .btn-primary {
+    border-color: rgb(0, 212, 255);
+    background-color: rgba(0, 212, 255, 0.1);
+    color: rgb(0, 212, 255);
+  }
+
+  .btn-primary:hover {
+    background-color: rgba(0, 212, 255, 0.2);
+  }
+
+  .btn-secondary {
+    border-color: rgb(48, 54, 61);
+    background-color: rgb(13, 17, 23);
+    color: rgb(230, 237, 243);
+  }
+
+  .btn-secondary:hover {
+    background-color: rgb(22, 27, 34);
+  }
+
+  .btn-danger {
+    border-color: rgb(255, 123, 114);
+    background-color: rgba(255, 123, 114, 0.1);
+    color: rgb(255, 123, 114);
+  }
+
+  .btn-danger:hover {
+    background-color: rgba(255, 123, 114, 0.2);
+  }
+
+  .btn-icon {
+    @apply p-1.5 rounded border transition-colors;
+    border-color: rgb(48, 54, 61);
+    color: rgb(139, 148, 158);
+  }
+
+  .btn-icon:hover {
+    background-color: rgb(22, 27, 34);
+    color: rgb(230, 237, 243);
+  }
+
+  .input {
+    @apply px-3 py-1.5 text-sm rounded transition-colors;
+    background-color: rgb(13, 17, 23);
+    border: 1px solid rgb(48, 54, 61);
+    color: rgb(230, 237, 243);
+  }
+
+  .input:focus {
+    border-color: rgb(0, 212, 255);
+  }
+
+  .grid-cards {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4;
+  }
+
+  .live-indicator {
+    @apply inline-block rounded-full;
+    width: 8px;
+    height: 8px;
+    background-color: rgb(0, 255, 136);
+    animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+}

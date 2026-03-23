@@ -1,0 +1,256 @@
+/* ============================================================
+   WorkCenter Brain Interface — UI Layer Styles
+   All overlays use position: absolute on top of <canvas id="brain">
+   Dark theme: #0a0e1a background, #c8d6e5 text, #8899aa muted
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+/* ---- Reset ---- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0e1a; }
+canvas { display: block; position: absolute; top: 0; left: 0; }
+
+/* ---- Overlay base ---- */
+.overlay {
+  position: absolute;
+  font-family: 'IBM Plex Mono', monospace;
+  color: #c8d6e5;
+  pointer-events: none;
+}
+.overlay.interactive {
+  pointer-events: auto;
+}
+
+/* ---- HUD (top-left) ---- */
+#hud {
+  top: 24px;
+  left: 24px;
+  z-index: 50;
+}
+
+#hud-agents,
+#hud-tasks {
+  font-size: 11px;
+  color: #8899aa;
+}
+
+#hud-tasks {
+  margin-top: 4px;
+}
+
+.hud-count-active { color: #ff9500; }
+.hud-count-done { color: #00ff88; }
+.hud-count-blocked { color: #ff3366; }
+.hud-count-idle { color: #8899aa; }
+
+#hud-objective {
+  font-size: 13px;
+  color: #00d4ff;
+  margin-top: 8px;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#hud-heartbeat {
+  margin-top: 8px;
+  display: block;
+}
+
+/* ---- Input Bar (top-center) ---- */
+#input-bar {
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 480px;
+  z-index: 60;
+}
+
+#objective-input {
+  width: 100%;
+  padding: 10px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  background: rgba(10, 14, 26, 0.8);
+  border: 1px solid #1a2235;
+  border-radius: 8px;
+  color: #c8d6e5;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#objective-input::placeholder {
+  color: #445566;
+}
+
+#objective-input:focus {
+  border-color: #00d4ff;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+}
+
+/* ---- Tooltip (floating near cursor) ---- */
+#tooltip {
+  display: none;
+  padding: 6px 10px;
+  background: rgba(10, 14, 26, 0.9);
+  border: 1px solid #1a2235;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 100;
+}
+
+/* ---- Detail Drawer (right edge) ---- */
+#drawer {
+  top: 0;
+  right: -360px;
+  width: 360px;
+  height: 100%;
+  background: rgba(10, 14, 26, 0.95);
+  border-left: 1px solid #1a2235;
+  padding: 24px;
+  transition: right 0.3s ease;
+  overflow-y: auto;
+  z-index: 200;
+}
+
+#drawer.open {
+  right: 0;
+}
+
+#drawer-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #8899aa;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 18px;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+#drawer-close:hover {
+  color: #c8d6e5;
+}
+
+#drawer-content .drawer-label {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding-right: 30px;
+}
+
+#drawer-content .drawer-status {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+#drawer-content .drawer-agent {
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+#drawer-content .drawer-divider {
+  border: none;
+  border-top: 1px solid #1a2235;
+  margin: 12px 0;
+}
+
+#drawer-content .drawer-description {
+  font-size: 13px;
+  color: #c8d6e5;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  margin-bottom: 12px;
+}
+
+#drawer-content .drawer-deps {
+  font-size: 11px;
+  color: #8899aa;
+  margin-bottom: 4px;
+}
+
+#drawer-content .drawer-dep-link {
+  color: #00d4ff;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+#drawer-content .drawer-dep-link:hover {
+  text-decoration: underline;
+}
+
+/* ---- Activity Feed (bottom-right) ---- */
+#activity-feed {
+  bottom: 24px;
+  right: 24px;
+  width: 320px;
+  max-height: 300px;
+  overflow: hidden;
+  font-size: 11px;
+  z-index: 50;
+}
+
+@keyframes feed-entry {
+  0%   { opacity: 0; transform: translateY(8px); }
+  10%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0.4; transform: translateY(0); }
+}
+
+.feed-entry {
+  padding: 3px 0;
+  animation: feed-entry 5s ease forwards;
+  color: #8899aa;
+}
+
+.feed-entry .highlight {
+  color: #c8d6e5;
+}
+
+.feed-entry .timestamp {
+  color: #445566;
+  margin-right: 6px;
+}
+
+/* ---- Connection Status (top-right) ---- */
+#ws-status {
+  top: 24px;
+  right: 24px;
+  font-size: 10px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#ws-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+#ws-dot.connected { background: #00ff88; }
+#ws-dot.disconnected { background: #ff3366; }
+
+#ws-label {
+  color: #8899aa;
+}
+
+/* ---- Scrollbar (drawer) ---- */
+#drawer::-webkit-scrollbar {
+  width: 4px;
+}
+
+#drawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#drawer::-webkit-scrollbar-thumb {
+  background: #1a2235;
+  border-radius: 2px;
+}

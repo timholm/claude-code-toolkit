@@ -1,0 +1,37 @@
+name: Build Orchestrator
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile.orchestrator'
+      - 'orchestrator/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: arc-runner-workcenter
+    container:
+      image: docker:cli
+    env:
+      DOCKER_HOST: tcp://localhost:2375
+      IMAGE: ghcr.io/timholm/workcenter-orchestrator
+    steps:
+      - name: Clone repo
+        run: |
+          apk add --no-cache git
+          git clone https://github.com/timholm/workcenter.git /build
+          cd /build && git checkout $GITHUB_SHA
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build image
+        run: |
+          cd /build
+          docker build -f Dockerfile.orchestrator -t $IMAGE:$GITHUB_SHA -t $IMAGE:latest .
+
+      - name: Push image
+        run: |
+          docker push $IMAGE:$GITHUB_SHA
+          docker push $IMAGE:latest
